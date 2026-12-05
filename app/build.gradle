@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+def ksPass = System.getenv('KS_PASS')
+def ksPath = System.getenv('KS_PATH')
+def useOwnKey = ksPass && ksPath && new File(ksPath).exists() && new File(ksPath).length() > 0
+android {
+    namespace 'com.snelly.money'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.snelly.money'
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+    if (useOwnKey) {
+        signingConfigs {
+            own {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias 'money'
+                keyPassword ksPass
+            }
+        }
+        buildTypes { debug { signingConfig signingConfigs.own } }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
