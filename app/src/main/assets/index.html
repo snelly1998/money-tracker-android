@@ -2,158 +2,158 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2540">
 <title>Money Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
 <style>
-/* VOICE work: a personal money tool, calm and exact
-   IDEA an atlas plate of the month: money in and out charted on one shared day axis
-   PICTURE cumulative spending as a pink mass climbing through the month, income as a sky step line, budget as a dashed ceiling
-   COLOUR deep sea #0a2540 ground, sky #8fd3ff for money in, signal pink #ff5c8a for money out, white ink
+/* VOICE work: a personal money app, calm and exact
+   IDEA an atlas plate of your money: one deep-sea sheet, money in charted in sky, money out in pink
+   PICTURE overview opens on net worth drawn large with own/owe bars; spending tab keeps the month curve
+   COLOUR deep sea #0a2540 ground, sky #8fd3ff in, signal pink #ff5c8a out, white ink
    TYPE Hanken Grotesk 300 very large for figures + Hanken Grotesk for text
-   LAYOUT three strips on one axis: figures + chart (tallest), add form + budgets, transactions; phone stacks title, figures, chart, form */
-:root{color-scheme:dark;--bg:#0a2540;--panel:#0e2d4d;--line:rgba(143,211,255,.2);--ink:#fff;--mute:#b4c7da;--sky:#8fd3ff;--pink:#ff5c8a}
+   LAYOUT app shell: slim top bar and tabs on desktop, bottom tab bar on phones; one view at a time */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#08203a;--panel:#0f2f52;--panel2:#123659;--line:rgba(143,211,255,.18);--ink:#fff;--mute:#b4c7da;--sky:#8fd3ff;--pink:#ff5c8a;--r:12px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.4vw,44px) max(4vw,16px)}
+body{font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.band{padding:clamp(16px,2.6vw,32px) max(4vw,16px,env(safe-area-inset-left,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-tab="overview">
 
 <style>
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:0}
-h1{font-size:clamp(32px,4.4vw,48px);font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
-.mnav{display:flex;align-items:center;gap:6px}
-.mnav b{font-weight:500;font-size:19px;min-width:9.5em;text-align:center}
-.ib{min-width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:20px;padding:0 14px}
-.ib:hover{background:var(--panel)}
-.status{width:100%;color:var(--mute);font-size:14px;margin:0}
+.bar{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.barin{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:10px max(4vw,16px);max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.01em;margin-right:auto}
+.brand svg{width:30px;height:30px;border-radius:8px}
+.tabs{display:flex;gap:2px}
+.tabs a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;color:var(--mute);text-decoration:none;font-weight:500}
+.tabs a:hover{color:var(--ink);background:var(--panel)}
+.tabs a[aria-current=page]{color:var(--bg);background:var(--sky)}
+.tabs svg{width:20px;height:20px;flex:none}
+.notes{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.status{color:var(--mute);font-size:14px;margin:10px 0 0}
 .status b{color:var(--sky);font-weight:500}
-.sample{display:none;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute);width:100%}
+.sample{display:none;align-items:center;gap:4px 12px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px;background:var(--panel);border-radius:var(--r);padding:4px 14px}
 .sample.on{display:flex}
-.link{background:none;border:0;color:var(--sky);text-decoration:underline;cursor:pointer;padding:10px 0;font-size:14px}
+.link{background:none;border:0;color:var(--sky);text-decoration:underline;cursor:pointer;padding:10px 0;font-size:14px;min-height:44px}
+.view{display:none}
+body[data-tab=overview] .view[data-v=overview],body[data-tab=spending] .view[data-v=spending],body[data-tab=plan] .view[data-v=plan],body[data-tab=accounts] .view[data-v=accounts],body[data-tab=import] .view[data-v=import]{display:block}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:6px 0 0;max-width:60ch}
+@media(max-width:760px){
+  .bar{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;justify-content:space-around;background:var(--bg2);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+  .tabs a{flex:1;flex-direction:column;gap:2px;padding:6px 2px;border-radius:12px;font-size:12px;min-height:56px;justify-content:center}
+  .tabs a[aria-current=page]{background:transparent;color:var(--sky)}
+  .tabs a[aria-current=page] svg{background:color-mix(in srgb,var(--sky) 22%,transparent);border-radius:12px;width:44px;padding:2px 12px;box-sizing:content-box;height:20px}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .barin{padding-block:8px}
+}
 </style>
-<header class="band wrap top">
-  <h1>Money tracker</h1>
-  <nav class="mnav" aria-label="Month">
-    <button class="ib" id="prev" aria-label="Previous month">‹</button>
-    <b id="mlabel">Month</b>
-    <button class="ib" id="next" aria-label="Next month">›</button>
-  </nav>
-  <p class="status" id="status">Loading…</p>
-  <div class="sample" id="sample"><span>Showing sample entries so you can see it working.</span><button class="link" id="clearSample">Clear sample data</button></div>
+<header class="bar">
+  <div class="barin">
+    <div class="brand"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#123659"/><path fill="#ff5c8a" fill-opacity=".6" d="M26 78V66h14v-8h14v-8h14V40h14v38z"/><path fill="none" stroke="#8fd3ff" stroke-width="6" stroke-linejoin="round" d="M26 58h14V44h14v-8h14v-8h14"/></svg>Money tracker</div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#overview" data-t="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+      <a href="#spending" data-t="spending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Spending</a>
+      <a href="#plan" data-t="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h6"/></svg>Plan</a>
+      <a href="#accounts" data-t="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg>Accounts</a>
+      <a href="#import" data-t="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Import</a>
+    </nav>
+  </div>
 </header>
+<div class="notes">
+  <p class="status" id="status">Loading…</p>
+  <div class="sample" id="sample"><span>You’re looking at sample data so you can see it working.</span><button class="link" id="clearSample">Clear sample data</button></div>
+</div>
 
 <style>
-.nwtop{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:22px}
-.comp{display:grid;gap:12px}
-.cb{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px;color:var(--mute)}
-.stk{display:flex;height:34px;border-radius:4px;overflow:hidden;background:rgba(143,211,255,.08)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+h2{font-size:21px;font-weight:600;margin:0 0 12px;letter-spacing:-.01em}
+.big{font-weight:300;font-size:clamp(44px,6.4vw,76px);line-height:1;letter-spacing:-.03em}
+.lab{color:var(--mute);font-size:14px;margin:0 0 4px}
+.note{font-size:14px;color:var(--mute);margin:0}
+.in{color:var(--sky)}.out{color:var(--pink)}
+.hint{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.btn{height:44px;border-radius:22px;border:0;padding:0 20px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#e6f4ff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--panel2)}
+.btn svg{width:18px;height:18px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.err{color:var(--pink);font-size:14px;min-height:1.4em;margin:6px 0 0}
+.stk{display:flex;height:30px;border-radius:6px;overflow:hidden;background:rgba(143,211,255,.08)}
 .stk i{display:block;height:100%;transition:width .4s}
-.g-bank{background:#8fd3ff}.g-stocks{background:#4fa8e0}.g-reg{background:#d6efff}.g-loans{background:var(--pink)}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
 .key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
-.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.grp{background:var(--panel);border-radius:6px;padding:16px 18px;border-top:4px solid var(--c)}
-.gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.gh h3{margin:0;font-size:18px;font-weight:600}
-.gh .num{font-size:22px;font-weight:300}
-.hint{font-size:13px;color:var(--mute);margin:2px 0 8px}
-.ac{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);min-height:46px}
-.ac .nm{overflow-wrap:anywhere}
-.ac .x{min-width:44px;height:44px;background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px}
-.ac .x:hover{color:var(--ink)}
-.af{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
-.af input{height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 10px;width:100%}
-.af .acts{grid-column:1/-1}
-.af .btn{height:40px;padding:0 16px}
-.add{background:none;border:0;color:var(--sky);cursor:pointer;min-height:44px;padding:0;font-weight:500}
-.upd{font-size:13px;color:var(--mute)}
-@media(max-width:760px){.nwtop{grid-template-columns:1fr;gap:16px}}
+.ovhero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:center;background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px)}
+.ovhero .comp{display:grid;gap:12px}
+.cb{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:grid;gap:6px;align-content:start;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.tile:hover{border-color:color-mix(in srgb,var(--sky) 50%,transparent)}
+.tile .v{font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1.1}
+.tile .meter{height:8px;border-radius:4px;background:rgba(143,211,255,.12);overflow:hidden}
+.tile .meter i{display:block;height:100%;background:var(--sky);border-radius:4px}
+.ovcols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px;margin-top:14px;align-items:start}
+.qa{display:grid;gap:10px}
+.qa .btn{justify-content:flex-start;width:100%}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.mini:last-child{border-bottom:0}
+.mini .c{font-size:13px;color:var(--mute)}
+@media(max-width:760px){.ovhero,.ovcols{grid-template-columns:1fr}}
 </style>
-<section class="band wrap" style="padding-top:20px;padding-bottom:12px">
-  <div class="nwtop">
+<main>
+<section class="view band wrap" data-v="overview">
+  <div class="ovhero">
     <div><p class="lab">Net worth today</p><div class="big num" id="nwv">$0</div><p class="note" id="nwch"></p></div>
     <div class="comp" id="comp"></div>
   </div>
-  <div class="groups" id="groups"></div>
-</section>
-
-<style>
-.lx{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lx label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
-.lx select,.lx input{height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 8px;width:100%;color:var(--ink)}
-.plan{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr) minmax(0,5fr);gap:16px;align-items:start}
-.plan .stk{height:22px;margin:16px 0 8px}
-.pr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
-.pr.tot{border-bottom:0;font-weight:600}
-.sug{background:color-mix(in srgb,var(--sky) 10%,var(--panel));border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:16px;display:none}
-.sug.on{display:block}
-.sg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.sg:last-child{border-bottom:0}
-.sg .acts .btn{height:40px;padding:0 14px}
-@media(max-width:980px){.plan{grid-template-columns:1fr 1fr}.plan>:first-child{grid-column:1/-1}}
-@media(max-width:600px){.plan{grid-template-columns:1fr}.lx{grid-template-columns:1fr 1fr}.lx label:last-child{grid-column:1/-1}}
-</style>
-<section class="band wrap" id="plan" style="padding-top:8px;padding-bottom:12px">
-  <div class="sug" id="sug"></div>
-  <div class="plan">
-    <div class="panel"><p class="lab">Left to spend each month</p><div class="big num" id="left">$0</div><p class="note" id="leftsub"></p><div id="wf"></div><div id="pbreak"></div></div>
-    <div class="panel"><h2>Income</h2><p class="hint">Paycheques and other money you can count on.</p><div id="incL"></div></div>
-    <div class="panel"><h2>Fixed bills</h2><p class="hint">Rent, phone, insurance, subscriptions. Loan payments come from your loans above.</p><div id="billL"></div></div>
+  <div class="tiles">
+    <button class="tile" data-go-tab="plan"><span class="lab">Spending money each month</span><span class="v num" id="ovLeft">$0</span><span class="note" id="ovLeftSub"></span></button>
+    <button class="tile" data-go-tab="spending"><span class="lab" id="ovMonLab">Spent this month</span><span class="v num out" id="ovSpent">$0</span><span class="meter" aria-hidden="true"><i id="ovMeter" style="width:0"></i></span><span class="note" id="ovSpentSub"></span></button>
+    <button class="tile" data-go-tab="accounts"><span class="lab">Debt</span><span class="v num" id="ovDebt">$0</span><span class="note" id="ovDebtSub"></span></button>
+  </div>
+  <div class="ovcols">
+    <div class="panel"><h2>Recent</h2><div id="ovRecent"></div></div>
+    <div class="panel"><h2>Quick actions</h2><div class="qa">
+      <button class="btn" data-quick="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add a purchase or payment</button>
+      <button class="btn ghost" data-go-tab="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Import from your bank</button>
+      <button class="btn ghost" data-go-tab="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Update account balances</button>
+    </div></div>
   </div>
 </section>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:stretch}
-.figs{display:grid;gap:18px;align-content:start}
-.big{font-weight:300;font-size:clamp(44px,6vw,72px);line-height:1;letter-spacing:-.03em}
-.lab{color:var(--mute);font-size:14px;margin:0 0 4px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);padding-top:16px}
-.pair .v{font-size:26px;font-weight:400}
-.in{color:var(--sky)}.out{color:var(--pink)}
-.note{font-size:14px;color:var(--mute);margin:0}
-.fig{position:relative;min-height:340px;background:var(--panel);border-radius:6px}
+.mnav{display:flex;align-items:center;gap:6px}
+.mnav b{font-weight:500;font-size:18px;min-width:9.2em;text-align:center}
+.ib{min-width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:20px;padding:0 14px}
+.ib:hover{background:var(--panel)}
+.hero{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:20px;align-items:stretch}
+.figs{display:grid;gap:16px;align-content:start}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);padding-top:14px}
+.pair .v{font-size:clamp(20px,2.1vw,24px);font-weight:400}
+.fig{position:relative;min-height:320px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px "Hanken Grotesk",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.fig{min-height:280px}}
-</style>
-<section class="band wrap hero" style="padding-top:20px">
-  <div class="figs">
-    <div><p class="lab">Left over this month</p><div class="big num" id="net">$0</div></div>
-    <div class="pair">
-      <div><p class="lab">Money in</p><div class="v in num" id="tin">$0</div></div>
-      <div><p class="lab">Spent</p><div class="v out num" id="tout">$0</div></div>
-    </div>
-    <p class="note" id="pace"></p>
-    <p class="note" id="bal"></p>
-  </div>
-  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Cumulative money in and spending through the month"></svg></div>
-</section>
-
-<style>
-.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
-.panel{background:var(--panel);border-radius:6px;padding:20px}
-h2{font-size:22px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start;margin-top:20px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:14px}
 .seg button{height:44px;border:0;background:transparent;cursor:pointer;font-weight:500}
 .seg button[aria-pressed=true].bi{background:var(--sky);color:#06213a}
 .seg button[aria-pressed=true].bo{background:var(--pink);color:#2b0614}
 .fld{display:grid;gap:4px;margin-bottom:12px}
 .fld label{font-size:14px;color:var(--mute)}
-.fld input,.fld select,.tools input,.tools select{height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 12px;width:100%}
+.fld input,.fld select,.tools input,.tools select{height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 12px;width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{height:44px;border-radius:22px;border:0;padding:0 22px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
-.err{color:var(--pink);font-size:14px;min-height:1.4em;margin:6px 0 0}
 .cat{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .cat:last-child{border-bottom:0}
 .track{height:10px;background:rgba(143,211,255,.12);border-radius:5px;position:relative;overflow:hidden}
@@ -162,32 +162,6 @@ h2{font-size:22px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
 .cv{font-size:14px;text-align:right}
 .bud{background:none;border:0;border-bottom:1px dashed var(--mute);color:var(--mute);cursor:pointer;padding:0;font-size:14px;min-height:28px}
 .bud input{width:6em;height:32px;font-size:16px;background:var(--bg);border:1px solid var(--sky);border-radius:4px;padding:0 6px;color:var(--ink)}
-@media(max-width:860px){.two{grid-template-columns:1fr}}
-</style>
-<section class="band wrap two" style="padding-top:8px">
-  <form class="panel" id="form" autocomplete="off">
-    <h2 id="ftitle">Add an entry</h2>
-    <div class="seg" role="group" aria-label="Type">
-      <button type="button" class="bo" id="tOut" aria-pressed="true">Spent</button>
-      <button type="button" class="bi" id="tIn" aria-pressed="false">Money in</button>
-    </div>
-    <div class="row2">
-      <div class="fld"><label for="amt">Amount ($)</label><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
-      <div class="fld"><label for="date">Date</label><input id="date" type="date"></div>
-    </div>
-    <div class="fld"><label for="cat">Category</label><select id="cat"></select></div>
-    <div class="fld"><label for="memo">Note</label><input id="memo" maxlength="80" placeholder="What was it?"></div>
-    <div class="acts"><button class="btn" id="save" type="submit">Add</button><button class="btn ghost" id="cancel" type="button" hidden>Cancel</button></div>
-    <p class="err" id="ferr" role="alert"></p>
-  </form>
-  <div class="panel">
-    <h2>Budgets this month</h2>
-    <div id="cats"></div>
-    <p class="note" style="margin-top:10px">Tap a budget amount to change it.</p>
-  </div>
-</section>
-
-<style>
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
 .tools input{flex:1 1 200px;width:auto}.tools select{flex:0 1 190px;width:auto}
 .day{color:var(--mute);font-size:14px;margin:18px 0 4px;font-weight:500}
@@ -196,49 +170,184 @@ h2{font-size:22px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
 .tx .c{font-size:14px;color:var(--mute)}
 .tx .a{font-size:18px;text-align:right}
 .tx .x{display:flex;gap:2px}
-.tx .x button{min-width:44px;height:44px;background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;border-radius:4px}
-.tx .x button:hover{color:var(--ink);background:var(--panel)}
-.empty{color:var(--mute);padding:24px 0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:24px;padding:6px 8px 6px 18px;display:none;align-items:center;gap:10px;font-weight:500;z-index:5;max-width:calc(100% - 32px)}
+.tx .x button{min-width:44px;height:44px;background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px;border-radius:8px}
+.tx .x button:hover{color:var(--ink);background:var(--panel2)}
+.xf{opacity:.6}
+.empty{color:var(--mute);padding:20px 0}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.fig{min-height:260px}}
+@media(max-width:520px){.tx{grid-template-columns:minmax(0,1fr) auto}.tx .x{grid-column:1/-1;justify-content:flex-end;margin-top:-8px}.mnav b{min-width:0;font-size:16px}}
+</style>
+<section class="view band wrap" data-v="spending">
+  <div class="vh">
+    <h1>Spending</h1>
+    <nav class="mnav" aria-label="Month">
+      <button class="ib" id="prev" aria-label="Previous month">‹</button>
+      <b id="mlabel">Month</b>
+      <button class="ib" id="next" aria-label="Next month">›</button>
+    </nav>
+  </div>
+  <div class="hero">
+    <div class="figs panel">
+      <div><p class="lab">Left over this month</p><div class="big num" id="net" style="font-size:clamp(40px,5vw,60px)">$0</div></div>
+      <div class="pair">
+        <div><p class="lab">Money in</p><div class="v in num" id="tin">$0</div></div>
+        <div><p class="lab">Spent</p><div class="v out num" id="tout">$0</div></div>
+      </div>
+      <p class="note" id="pace"></p>
+      <p class="note" id="bal"></p>
+    </div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Cumulative money in and spending through the month"></svg></div>
+  </div>
+  <div class="two">
+    <form class="panel" id="form" autocomplete="off">
+      <h2 id="ftitle">Add an entry</h2>
+      <div class="seg" role="group" aria-label="Type">
+        <button type="button" class="bo" id="tOut" aria-pressed="true">Spent</button>
+        <button type="button" class="bi" id="tIn" aria-pressed="false">Money in</button>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="amt">Amount ($)</label><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+        <div class="fld"><label for="date">Date</label><input id="date" type="date"></div>
+      </div>
+      <div class="fld"><label for="cat">Category</label><select id="cat"></select></div>
+      <div class="fld"><label for="memo">Note</label><input id="memo" maxlength="80" placeholder="What was it?"></div>
+      <div class="acts"><button class="btn" id="save" type="submit">Add</button><button class="btn ghost" id="cancel" type="button" hidden>Cancel</button></div>
+      <p class="err" id="ferr" role="alert"></p>
+    </form>
+    <div class="panel">
+      <h2>Budgets this month</h2>
+      <div id="cats"></div>
+      <p class="note" style="margin-top:10px">Tap a budget amount to change it. Transfers between your own accounts don’t count as spending.</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h2>Transactions</h2>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search notes or categories" aria-label="Search transactions">
+      <select id="fcat" aria-label="Filter by category"></select>
+      <button class="btn ghost" id="csv" type="button">Copy as CSV</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<style>
+.lx{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lx label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+.lx select,.lx input{height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 8px;width:100%;color:var(--ink)}
+.plan{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr) minmax(0,5fr);gap:16px;align-items:start}
+.plan .stk{height:22px;margin:16px 0 8px}
+.pr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pr.tot{border-bottom:0;font-weight:600}
+.sug{background:color-mix(in srgb,var(--sky) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--sky) 40%,transparent);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;display:none}
+.sug.on{display:block}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sg:last-child{border-bottom:0}
+.sg .acts .btn{height:40px;padding:0 14px}
+.ac{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);min-height:46px}
+.ac .nm{overflow-wrap:anywhere}
+.ac .x{min-width:44px;height:44px;background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px}
+.ac .x:hover{color:var(--ink)}
+.af{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.af input{height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px;width:100%}
+.af .acts{grid-column:1/-1}
+.af .btn{height:40px;padding:0 16px}
+.add{background:none;border:0;color:var(--sky);cursor:pointer;min-height:44px;padding:0;font-weight:500}
+.upd{font-size:13px;color:var(--mute)}
+@media(max-width:980px){.plan{grid-template-columns:1fr 1fr}.plan>:first-child{grid-column:1/-1}}
+@media(max-width:600px){.plan{grid-template-columns:1fr}.lx{grid-template-columns:1fr 1fr}.lx label:last-child{grid-column:1/-1}}
+</style>
+<section class="view band wrap" data-v="plan" id="plan">
+  <div class="vh"><div><h1>Budget plan</h1><p class="sub">Your regular income minus loan payments and fixed bills is what you have to spend.</p></div></div>
+  <div class="sug" id="sug"></div>
+  <div class="plan">
+    <div class="panel"><p class="lab">Left to spend each month</p><div class="big num" id="left">$0</div><p class="note" id="leftsub"></p><div id="wf"></div><div id="pbreak"></div></div>
+    <div class="panel"><h2>Income</h2><p class="hint">Paycheques and other money you can count on.</p><div id="incL"></div></div>
+    <div class="panel"><h2>Fixed bills</h2><p class="hint">Rent, phone, insurance, subscriptions. Loan payments are set on the Accounts tab.</p><div id="billL"></div></div>
+  </div>
+</section>
+
+<style>
+.g-bank{background:#8fd3ff}.g-stocks{background:#4fa8e0}.g-reg{background:#d6efff}.g-loans{background:var(--pink)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;border-top:4px solid var(--c)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gh h3{margin:0;font-size:18px;font-weight:600}
+.gh .num{font-size:22px;font-weight:300}
+</style>
+<section class="view band wrap" data-v="accounts">
+  <div class="vh"><div><h1>Accounts</h1><p class="sub">Enter what’s in each account today. For loans, add the payment and interest rate to see when it’s paid off.</p></div></div>
+  <div class="groups" id="groups"></div>
+</section>
+
+<style>
+.imp:empty{display:none}
+.imp{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:14px 0 0}
+.imp p{margin:0 0 10px}
+.icols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
+.drop{display:grid;place-items:center;text-align:center;gap:10px;border:2px dashed color-mix(in srgb,var(--sky) 45%,transparent);border-radius:var(--r);padding:28px 16px;background:color-mix(in srgb,var(--sky) 6%,transparent);cursor:pointer}
+.drop.over{background:color-mix(in srgb,var(--sky) 16%,transparent)}
+.drop svg{width:40px;height:40px;color:var(--sky)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:14px;background:var(--sky);color:var(--bg);font-weight:700;font-size:14px;display:grid;place-items:center}
+.tips{margin:12px 0 0;padding:12px 14px;background:var(--bg);border-radius:8px;font-size:14px;color:var(--mute)}
+.tips p{margin:0 0 6px}.tips p:last-child{margin:0}
+.bk textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0}
+@media(max-width:860px){.icols{grid-template-columns:1fr}}
+</style>
+<section class="view band wrap" data-v="import">
+  <div class="vh"><div><h1>Import from your bank</h1><p class="sub">Download your transactions as a CSV file from online banking, then add the file here. Nothing is sent anywhere: the file is read on this device.</p></div></div>
+  <div class="icols">
+    <div class="panel">
+      <h2>How to get the file</h2>
+      <div class="chips" id="bankChips" role="group" aria-label="Choose your bank"></div>
+      <div id="bankGuide"></div>
+    </div>
+    <div style="display:grid;gap:20px">
+      <div class="panel">
+        <h2>Add the file</h2>
+        <label class="drop" for="csvin" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><b>Choose a CSV file</b><span class="note">or drop it here</span></label>
+        <input type="file" id="csvin" accept=".csv,text/csv,text/plain,text/comma-separated-values" hidden>
+        <div id="imp" class="imp" role="status"></div>
+        <p class="note" style="margin-top:12px">Import each account’s file separately. Already imported transactions are skipped, so it’s safe to import overlapping dates.</p>
+      </div>
+      <div class="panel bk">
+        <h2>Backup and restore</h2>
+        <p class="note">Copy a backup to move your data between the phone app and the web version, or keep it somewhere safe. Restoring replaces everything on this device.</p>
+        <div class="acts" style="margin-top:10px"><button class="btn ghost" id="bkcopy" type="button">Copy backup</button></div>
+        <textarea id="bktxt" placeholder="Paste a backup here to restore it" aria-label="Backup text"></textarea>
+        <div class="acts"><button class="btn ghost" id="bkrestore" type="button">Restore pasted backup</button></div>
+        <p class="err" id="bkmsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:24px;padding:6px 8px 6px 18px;display:none;align-items:center;gap:10px;font-weight:500;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 .toast button{height:40px;border:0;border-radius:20px;padding:0 16px;background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
-@media(max-width:520px){.tx{grid-template-columns:minmax(0,1fr) auto}.tx .x{grid-column:1/-1;justify-content:flex-end;margin-top:-8px}}
+.fab{display:none}
+@media(max-width:760px){
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  body[data-tab=overview] .fab,body[data-tab=spending] .fab{display:grid}
+  .fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:8;width:58px;height:58px;border-radius:18px;border:0;background:var(--pink);color:#2b0614;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .fab svg{width:26px;height:26px}
+}
 </style>
-<section class="band wrap" style="padding-top:8px">
-  <h2>Transactions</h2>
-  <div class="tools">
-    <input id="q" type="search" placeholder="Search notes or categories" aria-label="Search transactions">
-    <select id="fcat" aria-label="Filter by category"></select>
-    <button class="btn ghost" id="csv" type="button">Copy as CSV</button>
-    <label class="btn ghost filebtn" for="csvin">Import bank CSV</label><input type="file" id="csvin" accept=".csv,text/csv,text/plain" hidden>
-  </div>
-  <div id="imp" class="imp" role="status"></div>
-  <div id="list"></div>
-</section>
-<style>
-.filebtn{display:inline-flex;align-items:center}
-.imp:empty{display:none}
-.imp{background:var(--panel);border-radius:6px;padding:14px 16px;margin:8px 0 4px}
-.imp p{margin:0 0 10px}
-.bk{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
-.bk summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
-.bk textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px;margin:10px 0}
-</style>
-<section class="band wrap" style="padding-top:0">
-  <details class="bk"><summary>Backup and restore</summary>
-    <p class="note">Copy a backup to move your data between the phone app and the web version, or keep it somewhere safe. Restoring replaces everything on this device.</p>
-    <div class="acts" style="margin-top:10px"><button class="btn ghost" id="bkcopy" type="button">Copy backup</button></div>
-    <textarea id="bktxt" placeholder="Paste a backup here to restore it" aria-label="Backup text"></textarea>
-    <div class="acts"><button class="btn ghost" id="bkrestore" type="button">Restore pasted backup</button></div>
-    <p class="err" id="bkmsg"></p>
-  </details>
-</section>
+<button class="fab" data-quick="add" aria-label="Add a purchase or payment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Undo</button></div>
-
 <script>
 {
 const OUT=['Rent','Groceries','Dining','Transport','Bills','Fun','Shopping','Health','Other'];
 const IN=['Pay','Freelance','Gifts','Other income'];
+const XF='Transfers';
 const DEF_BUD={Rent:1400,Groceries:550,Dining:200,Transport:180,Bills:260,Fun:150,Shopping:200,Health:80,Other:100};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -372,7 +481,7 @@ $('groups').addEventListener('submit',e=>{
 
 const mkey=()=>view.y+'-'+pad(view.m+1);
 const monthTx=()=>S.tx.filter(t=>t.d.startsWith(mkey()));
-const sum=(a,t)=>a.filter(x=>x.t===t).reduce((s,x)=>s+x.a,0);
+const sum=(a,t)=>a.filter(x=>x.t===t&&x.c!==XF).reduce((s,x)=>s+x.a,0);
 
 function status(html){$('status').innerHTML=html}
 
@@ -399,7 +508,7 @@ function render(){
   }
   $('pace').textContent=pace;
   $('sample').classList.toggle('on',S.tx.some(t=>t.s)||S.acc.some(a=>a.s)||S.rec.inc.some(t=>t.s)||S.rec.bill.some(t=>t.s));
-  renderNW();renderPlan();renderSug();renderCats(mt);renderList(mt);draw();
+  renderNW();renderPlan();renderSug();renderCats(mt);renderList(mt);renderOv();draw();
 }
 
 function renderCats(mt){
@@ -431,7 +540,7 @@ function renderList(mt){
   let last='',h='';
   for(const t of a){
     if(t.d!==last){last=t.d;const[y,m,d]=t.d.split('-').map(Number);h+=`<p class="day">${new Date(y,m-1,d).toLocaleDateString('en-CA',{weekday:'long',month:'short',day:'numeric'})}</p>`}
-    h+=`<div class="tx"><div><div class="n">${esc(t.n||t.c)}</div><div class="c">${esc(t.c)}</div></div><div class="a num ${t.t}">${t.t==='in'?'+':'−'}${money(t.a)}</div><div class="x"><button data-e="${esc(t.id)}" aria-label="Edit">Edit</button><button data-d="${esc(t.id)}" aria-label="Delete">Delete</button></div></div>`;
+    h+=`<div class="tx${t.c===XF?' xf':''}"><div><div class="n">${esc(t.n||t.c)}</div><div class="c">${esc(t.c)}</div></div><div class="a num ${t.t}">${t.t==='in'?'+':'−'}${money(t.a)}</div><div class="x"><button data-e="${esc(t.id)}" aria-label="Edit">Edit</button><button data-d="${esc(t.id)}" aria-label="Delete">Delete</button></div></div>`;
   }
   $('list').innerHTML=h;
 }
@@ -447,14 +556,14 @@ $('undo').addEventListener('click',()=>{if(undoTx){S.tx.push(undoTx);undoTx=null
 function setType(t,keepCat){
   type=t;$('tOut').setAttribute('aria-pressed',t==='out');$('tIn').setAttribute('aria-pressed',t==='in');
   const prev=$('cat').value;
-  $('cat').innerHTML=(t==='out'?OUT:IN).map(c=>`<option>${c}</option>`).join('');
-  if(keepCat)$('cat').value=keepCat;else if((t==='out'?OUT:IN).includes(prev))$('cat').value=prev;
+  const L=(t==='out'?OUT:IN).concat(XF);$('cat').innerHTML=L.map(c=>`<option>${c}</option>`).join('');
+  if(keepCat)$('cat').value=keepCat;else if(L.includes(prev))$('cat').value=prev;
 }
 $('tOut').addEventListener('click',()=>setType('out'));
 $('tIn').addEventListener('click',()=>setType('in'));
 function resetForm(){editing=null;$('amt').value='';$('memo').value='';$('date').value=isCurView()?todayStr:mkey()+'-01';$('ftitle').textContent='Add an entry';$('save').textContent='Add';$('cancel').hidden=true;$('ferr').textContent=''}
 const isCurView=()=>view.y===now.getFullYear()&&view.m===now.getMonth();
-function startEdit(t){editing=t.id;setType(t.t,t.c);$('amt').value=t.a;$('memo').value=t.n||'';$('date').value=t.d;$('ftitle').textContent='Edit entry';$('save').textContent='Save';$('cancel').hidden=false;$('form').scrollIntoView({behavior:'smooth',block:'start'});$('amt').focus({preventScroll:true})}
+function startEdit(t){editing=t.id;setType(t.t,t.c);$('amt').value=t.a;$('memo').value=t.n||'';$('date').value=t.d;$('ftitle').textContent='Edit entry';$('save').textContent='Save';$('cancel').hidden=false;setTab('spending');$('form').scrollIntoView({behavior:'smooth',block:'start'});$('amt').focus({preventScroll:true})}
 $('cancel').addEventListener('click',resetForm);
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
@@ -468,7 +577,7 @@ $('form').addEventListener('submit',e=>{
 });
 
 $('q').addEventListener('input',()=>renderList(monthTx()));
-$('fcat').innerHTML='<option value="">All categories</option>'+[...OUT,...IN].map(c=>`<option>${c}</option>`).join('');
+$('fcat').innerHTML='<option value="">All categories</option>'+[...OUT,...IN,XF].map(c=>`<option>${c}</option>`).join('');
 $('fcat').addEventListener('change',()=>renderList(monthTx()));
 $('prev').addEventListener('click',()=>{view=view.m?{y:view.y,m:view.m-1}:{y:view.y-1,m:11};resetForm();render()});
 $('next').addEventListener('click',()=>{view=view.m<11?{y:view.y,m:view.m+1}:{y:view.y+1,m:0};resetForm();render()});
@@ -487,7 +596,7 @@ function draw(){
   const isCur=isCurView(),past=view.y<now.getFullYear()||(view.y===now.getFullYear()&&view.m<now.getMonth());
   const lastDay=isCur?now.getDate():past?dim:0;
   const ci=[],co=[];let a=0,b=0;
-  for(let d=1;d<=dim;d++){const k=mkey()+'-'+pad(d);for(const t of mt)if(t.d===k){if(t.t==='in')a+=t.a;else b+=t.a}ci.push(a);co.push(b)}
+  for(let d=1;d<=dim;d++){const k=mkey()+'-'+pad(d);for(const t of mt)if(t.d===k&&t.c!==XF){if(t.t==='in')a+=t.a;else b+=t.a}ci.push(a);co.push(b)}
   const budTot=OUT.reduce((q,c)=>q+(+S.budgets[c]||0),0);
   const top=Math.max(a,b,budTot,100)*1.12;
   const L=12,R=W<520?78:110,T=22,B=30,pw=W-L-R,ph=H-T-B;
@@ -532,7 +641,8 @@ function pack(){return{v:3,tx:S.tx,budgets:S.budgets,acc:S.acc,snaps:S.snaps,ss:
 /* ---------- CSV import ---------- */
 const KW=[['Rent',/\brent\b|landlord|propert/],['Groceries',/sobeys|superstore|loblaw|costco|walmart|no ?frills|grocer|freshco|foodland|save.?on|safeway|\bmetro\b|bulk barn/],['Dining',/restaurant|tim ?horton|starbucks|mcdonald|pizza|cafe|coffee|uber ?eats|skip ?the|doordash|subway|wendy|burger|sushi|\bpub\b|kfc|domino|a ?& ?w\b/],['Transport',/petro|esso|irving|shell|ultramar|husky|\bgas\b|uber|lyft|transit|parking|taxi/],['Bills',/power|hydro|\bbell\b|rogers|telus|eastlink|fido|koodo|virgin|freedom mob|insurance|netflix|spotify|disney|crave|prime video|youtube|internet|mobile|wireless|water|utilit|apple\.com|icloud/],['Shopping',/amazon|amzn|canadian tire|best ?buy|winners|ikea|dollarama|shoppers|sport ?chek|home ?depot|old navy|\bh ?& ?m\b/],['Health',/pharma|drug|dental|clinic|physio|lawtons|guardian|optom|medical/],['Fun',/cineplex|steam|playstation|xbox|nintendo|ticket|golf|\bgym\b|goodlife/]];
 const KWIN=[['Pay',/payroll|salary|pay ?dep|direct dep|dir ?dep|\bpay\b/],['Freelance',/invoice|stripe|paypal/]];
-function guessCat(desc,t){const s=desc.toLowerCase();for(const[c,r] of (t==='in'?KWIN:KW))if(r.test(s))return c;return t==='in'?'Other income':'Other'}
+const XRE=/customer transfer|transfer (dr|cr)\b|to [a-z ]*(visa|mastercard|amex)\b|\btfr\b|\bxfer\b|transfer (to|from)|internet transfer|account transfer|online transfer|credit card payment|payment[ -]*thank ?you|thank you for your payment|pymt.*(visa|m\/?c\b|mastercard)|(visa|mastercard|amex).*(payment|pymt)|card payment|to (savings|chequing|tfsa|rrsp)|from (savings|chequing)|wealthsimple|questrade|tangerine sav|own account/;
+function guessCat(desc,t){const s=desc.toLowerCase();if(t==='out'&&/\brent\b|landlord/.test(s))return 'Rent';if(XRE.test(s))return XF;for(const[c,r] of (t==='in'?KWIN:KW))if(r.test(s))return c;return t==='in'?'Other income':'Other'}
 function parseCSV(txt){
   const rows=[];let row=[],f='',q=false;
   for(let i=0;i<txt.length;i++){const c=txt[i];
@@ -562,53 +672,72 @@ function pnum(s){
   if(t[0]==='-'){neg=!neg;t=t.slice(1)}else if(t[0]==='+')t=t.slice(1);
   if(!/^\d*\.?\d+$/.test(t))return null;const v=parseFloat(t);return neg?-v:v;
 }
+const TSW=/^(debit|credit|dr|cr|withdrawals?|deposits?|purchases?|payments?|refunds?|interest|fees?|transfers?)$/i;
+const OUTW=/^(debit|dr|withdrawal|purchase|payment|spend|fee|charge|outgoing|sent|bill payment|pos|atm)/i,INW=/^(credit|cr|deposit|refund|interest|incoming|received|direct deposit|payroll|reimburse|cashback|cash back)/i;
 function readCSV(txt){
   const rows=parseCSV(txt.replace(/^﻿/,''));
   const first=rows.findIndex(r=>r.some(c=>pdate(c)));
   if(first<0)throw new Error('No dates found. Is this a transactions CSV from your bank?');
-  const hdr=first>0&&rows[first-1].some(c=>/[a-z]/i.test(c))?rows[first-1].map(c=>c.toLowerCase()):null;
+  const hdr=first>0&&rows[first-1].some(c=>/[a-z]/i.test(c))?rows[first-1].map(c=>c.toLowerCase().trim()):null;
   const body=rows.slice(first),w=Math.max(...body.map(r=>r.length)),cols=[...Array(w).keys()];
   const ratio=(f,i)=>body.filter(r=>f(r[i]==null?'':r[i])).length/body.length;
-  let dc=-1,dsc=[],am=-1,db=-1,cr=-1;
+  const H=i=>hdr?hdr[i]||'':'';
+  let dc=-1,dsc=[],am=-1,db=-1,cr=-1,sc=-1,typc=[];
   if(hdr){
     dc=hdr.findIndex(h=>/date/.test(h)&&!/post/.test(h));if(dc<0)dc=hdr.findIndex(h=>/date/.test(h));
-    dsc=cols.filter(i=>i!==dc&&/desc|payee|merchant|memo|detail|narrative|name|^transaction$/.test(hdr[i]||''));
-    am=hdr.findIndex(h=>/amount|^cad|cad\$|^value/.test(h));
-    db=hdr.findIndex(h=>/debit|withdraw|money out|paid out/.test(h));
-    cr=hdr.findIndex(h=>/credit|deposit|money in|paid in/.test(h));
+    dsc=cols.filter(i=>i!==dc&&/desc|payee|merchant|memo|detail|narrative|name|note/.test(H(i))&&!/email|account|card|number|currency/.test(H(i)));
+    typc=cols.filter(i=>i!==dc&&/type|^transaction$|categor/.test(H(i))&&!/account|card/.test(H(i)));
+    sc=hdr.findIndex(h=>/status/.test(h));
+    am=hdr.findIndex(h=>/amount|^cad|cad\$|^value/.test(h)&&!/original|foreign|usd|points/.test(h));
+    db=hdr.findIndex(h=>/debit|withdraw|money out|paid out/.test(h)&&!/type/.test(h));
+    cr=hdr.findIndex(h=>/credit|deposit|money in|paid in/.test(h)&&!/type|card/.test(h));
     if(am>=0){db=-1;cr=-1}
   }
   if(dc<0)dc=cols.find(i=>ratio(c=>!!pdate(c),i)>.8);
   if(dc==null||dc<0)throw new Error('Couldn’t tell which column is the date.');
   const numc=cols.filter(i=>i!==dc&&ratio(c=>pnum(c)!==null,i)>.05&&ratio(c=>c===''||pnum(c)!==null,i)>.95);
   if(am<0&&(db<0||cr<0)){
-    if(db>=0&&cr<0){am=-1}
-    else{const sparse=numc.filter(i=>ratio(c=>c==='',i)>.05);
-      if(sparse.length>=2){db=sparse[0];cr=sparse[1]}else if(numc.length){am=numc[0];db=cr=-1}}
+    const sparse=numc.filter(i=>ratio(c=>c==='',i)>.05);
+    if(db>=0&&cr<0){}else if(sparse.length>=2){db=sparse[0];cr=sparse[1]}else if(numc.length){am=numc[0];db=cr=-1}
   }
   if(am<0&&db<0&&cr<0)throw new Error('Couldn’t find the amount column.');
-  if(!dsc.length){const tc=cols.filter(i=>i!==dc&&!numc.includes(i)&&ratio(c=>/[a-z]/i.test(c),i)>.5);
+  if(!dsc.length){const tc=cols.filter(i=>i!==dc&&i!==sc&&!numc.includes(i)&&!typc.includes(i)&&ratio(c=>/[a-z]{2}/i.test(c),i)>.5&&ratio(c=>TSW.test(c.trim()),i)<.6);
     tc.sort((a,b)=>body.reduce((s,r)=>s+(r[b]||'').length,0)-body.reduce((s,r)=>s+(r[a]||'').length,0));dsc=tc.slice(0,2)}
+  const ts=cols.find(i=>i!==dc&&ratio(c=>TSW.test(c.trim()),i)>.6);
+  const unsigned=am>=0&&ratio(c=>{const v=pnum(c);return v!=null&&v<0},am)<.02;
   const dmy=body.some(r=>{const m=String(r[dc]||'').match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]\d/);return m&&+m[1]>12});
-  return body.map(r=>{
+  let skipped=0;const out=[];
+  for(const r of body){
+    if(sc>=0&&/pend|cancel|declin|reject|fail|void|revers/i.test(r[sc]||'')){skipped++;continue}
     const d=pdate(r[dc],dmy);let a;
-    if(am>=0)a=pnum(r[am]);else{const x=db>=0?pnum(r[db]):null,y=cr>=0?pnum(r[cr]):null;a=(x==null&&y==null)?null:(y?Math.abs(y):0)-(x?Math.abs(x):0)}
-    const desc=dsc.map(i=>r[i]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-    return d&&a!=null&&a!==0?{d,a,desc}:null;
-  }).filter(Boolean);
+    if(am>=0){a=pnum(r[am]);if(a!=null&&unsigned&&ts!=null){const v=String(r[ts]||'').trim();if(OUTW.test(v)&&!INW.test(v))a=-Math.abs(a)}}
+    else{const x=db>=0?pnum(r[db]):null,y=cr>=0?pnum(r[cr]):null;a=(x==null&&y==null)?null:(y?Math.abs(y):0)-(x?Math.abs(x):0)}
+    let desc=dsc.map(i=>r[i]).filter(Boolean).join(' ');
+    if(!desc.trim())desc=typc.filter(i=>i!==ts).map(i=>r[i]).filter(Boolean).join(' ')||(ts!=null?r[ts]:'')||'';
+    desc=String(desc).replace(/\s+/g,' ').trim();
+    const hint=typc.map(i=>r[i]).filter(Boolean).join(' ');
+    if(d&&a!=null&&a!==0)out.push({d,a,desc,hint});
+  }
+  return{rows:out,skipped,signed:!(unsigned&&ts==null)};
 }
 let pendImp=null;
-$('csvin').addEventListener('change',()=>{
-  const file=$('csvin').files[0];if(!file)return;
+function loadFile(file){
+  if(!file)return;
   const rd=new FileReader();
-  rd.onload=()=>{try{const rows=readCSV(String(rd.result));if(!rows.length)throw new Error('No transactions found in that file.');pendImp={rows,flip:false,name:file.name};renderImp()}catch(e){pendImp=null;$('imp').innerHTML=`<p class="out">${esc(e.message||'Couldn’t read that file.')}</p><button class="btn ghost" data-ix="1">OK</button>`}$('csvin').value=''};
+  rd.onload=()=>{try{const res=readCSV(String(rd.result));if(!res.rows.length)throw new Error(res.skipped?'Only pending or cancelled transactions in that file. Try again once they post.':'No transactions found in that file.');pendImp={rows:res.rows,skipped:res.skipped,flip:false,name:file.name};renderImp()}catch(e){pendImp=null;$('imp').innerHTML=`<p class="out">${esc(e.message||'Couldn’t read that file.')}</p><button class="btn ghost" data-ix="1">OK</button>`}$('csvin').value=''};
+  rd.onerror=()=>{$('imp').innerHTML='<p class="out">Couldn’t open that file.</p>'};
   rd.readAsText(file);
-});
+}
+$('csvin').addEventListener('change',()=>loadFile($('csvin').files[0]));
+{const dz=$('drop');
+ dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+ dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+ dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');loadFile(e.dataTransfer.files[0])});}
 function renderImp(){
   if(!pendImp){$('imp').innerHTML='';return}
   const r=pendImp.rows,sg=x=>pendImp.flip?-x.a:x.a,o=r.filter(x=>sg(x)<0),i=r.filter(x=>sg(x)>0);
   const ds=r.map(x=>x.d).sort(),fd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'})};
-  $('imp').innerHTML=`<p><b>${esc(pendImp.name)}</b>: ${r.length} transactions, ${fd(ds[0])} to ${fd(ds[ds.length-1])}.<br>${o.length} spending (<span class="out num">${money(o.reduce((s,x)=>s-sg(x),0))}</span>) and ${i.length} money in (<span class="in num">${money(i.reduce((s,x)=>s+sg(x),0))}</span>).</p><p class="note">If your purchases show up as money in (common with credit card files), tap Swap.</p><div class="acts"><button class="btn" data-ii="1">Import</button><button class="btn ghost" data-if="1">Swap in and out</button><button class="btn ghost" data-ix="1">Cancel</button></div>`;
+  $('imp').innerHTML=`<p><b>${esc(pendImp.name)}</b>: ${r.length} transactions, ${fd(ds[0])} to ${fd(ds[ds.length-1])}${pendImp.skipped?`, ${pendImp.skipped} pending or cancelled left out`:''}.<br>${o.length} spending (<span class="out num">${money(o.reduce((s,x)=>s-sg(x),0))}</span>) and ${i.length} money in (<span class="in num">${money(i.reduce((s,x)=>s+sg(x),0))}</span>).</p><p class="note">Check the totals. If your purchases show up as money in (common with credit card files), tap Swap.</p><div class="acts"><button class="btn" data-ii="1">Import</button><button class="btn ghost" data-if="1">Swap in and out</button><button class="btn ghost" data-ix="1">Cancel</button></div>`;
 }
 $('imp').addEventListener('click',e=>{
   if(e.target.closest('[data-ix]')){pendImp=null;renderImp()}
@@ -623,15 +752,15 @@ function doImport(){
     const v=pendImp.flip?-x.a:x.a,t=v<0?'out':'in',a=Math.round(Math.abs(v)*100)/100,n=x.desc.slice(0,80);
     const k=x.d+'|'+t+'|'+a.toFixed(2)+'|'+nkey(n);
     if(have.has(k)){dup++;continue}have.add(k);
-    S.tx.push({id:uid(),d:x.d,t,a,c:guessCat(n,t),n,imp:1});add++;if(x.d>last)last=x.d;
+    S.tx.push({id:uid(),d:x.d,t,a,c:guessCat(n+' '+(x.hint||''),t),n,imp:1});add++;if(x.d>last)last=x.d;
   }
   pendImp=null;
   const found=detect();
   if(last){const[y,m]=last.split('-').map(Number);view={y,m:m-1}}
   save();render();
-  $('imp').innerHTML=`<p>Imported ${add} transaction${add===1?'':'s'}${dup?`, skipped ${dup} already here`:''}. ${found?`Found ${found} thing${found===1?'':'s'} for your budget plan. They’re at the top of the planner.`:'No new recurring payments found.'}</p><div class="acts"><button class="btn ghost" data-ix="1">OK</button>${found?'<button class="btn" data-go="1">Show me</button>':''}</div>`;
+  $('imp').innerHTML=`<p>Imported ${add} transaction${add===1?'':'s'}${dup?`, skipped ${dup} already here`:''}. ${found?`Found ${found} thing${found===1?'':'s'} for your budget plan. They’re on the Plan tab.`:'No new recurring payments found.'}</p><div class="acts"><button class="btn ghost" data-ix="1">OK</button>${found?'<button class="btn" data-go="1">Show me</button>':''}</div>`;
 }
-$('imp').addEventListener('click',e=>{if(e.target.closest('[data-go]')){$('imp').innerHTML='';$('plan').scrollIntoView({behavior:'smooth'})}});
+$('imp').addEventListener('click',e=>{if(e.target.closest('[data-go]')){$('imp').innerHTML='';setTab('plan')}});
 
 /* ---------- recurring detection ---------- */
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
@@ -644,7 +773,7 @@ function detect(){
   const real=S.tx.filter(t=>!t.s);if(!real.length)return 0;
   const latest=real.reduce((m,t)=>t.d>m?t.d:m,'');
   const groups={};
-  for(const t of real){const n=normDesc(t.n||t.c);if(!n)continue;(groups[t.t+'|'+n]=groups[t.t+'|'+n]||[]).push(t)}
+  for(const t of real){if(t.c===XF)continue;const n=normDesc(t.n||t.c);if(!n)continue;(groups[t.t+'|'+n]=groups[t.t+'|'+n]||[]).push(t)}
   const known=[...S.rec.inc,...S.rec.bill].map(x=>nkey(x.n));
   let found=0;
   for(const[key,list] of Object.entries(groups)){
@@ -713,7 +842,65 @@ $('bkrestore').addEventListener('click',()=>{
   bkArm=false;$('bkrestore').textContent='Restore pasted backup';adopt(d);save();$('bktxt').value='';$('bkmsg').textContent='Backup restored.';
 });
 
-setType('out');resetForm();render();
+/* ---------- tabs ---------- */
+const TABS=['overview','spending','plan','accounts','import'];
+function setTab(t,noHash){
+  if(!TABS.includes(t))t='overview';
+  document.body.dataset.tab=t;
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(!noHash&&location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){location.hash=t}}
+  window.scrollTo(0,0);
+  if(t==='spending')requestAnimationFrame(draw);
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-t]');if(!a)return;e.preventDefault();setTab(a.dataset.t)});
+window.addEventListener('hashchange',()=>setTab(location.hash.slice(1),true));
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go-tab]');if(g){setTab(g.dataset.goTab);return}
+  const q=e.target.closest('[data-quick]');
+  if(q){view={y:now.getFullYear(),m:now.getMonth()};resetForm();setType('out');render();setTab('spending');setTimeout(()=>{$('form').scrollIntoView({behavior:'smooth',block:'start'});$('amt').focus({preventScroll:true})},60)}
+});
+
+/* ---------- overview ---------- */
+function renderOv(){
+  const p=plan();
+  $('ovLeft').textContent=money(p.left);$('ovLeft').className='v num '+(p.left<0?'out':'in');
+  $('ovLeftSub').textContent=p.inc?'About '+money(Math.max(0,p.left)*12/52)+' a week after loans and bills':'Add your income on the Plan tab';
+  const ck=now.getFullYear()+'-'+pad(now.getMonth()+1),cm=S.tx.filter(t=>t.d.startsWith(ck)),sp=sum(cm,'out');
+  const bud=OUT.reduce((s,c)=>s+(+S.budgets[c]||0),0);
+  $('ovMonLab').textContent='Spent in '+now.toLocaleDateString('en-CA',{month:'long'});
+  $('ovSpent').textContent=money(sp);
+  $('ovMeter').style.width=(bud?Math.min(100,sp/bud*100):0)+'%';$('ovMeter').style.background=bud&&sp>bud?'var(--pink)':'var(--sky)';
+  $('ovSpentSub').textContent=bud?(sp<=bud?money(bud-sp)+' left of your '+cur0.format(bud)+' budget':'Over budget by '+money(sp-bud)):'Set budgets on the Spending tab';
+  const loans=S.acc.filter(a=>a.g==='loans'&&a.b>0),debt=loans.reduce((s,a)=>s+a.b,0);
+  $('ovDebt').textContent=money(debt);$('ovDebt').className='v num'+(debt?' out':'');
+  const ps=loans.map(payoff),free=ps.length&&ps.every(x=>x&&x.date)?ps.reduce((m,x)=>x.date>m?x.date:m,ps[0].date):null;
+  $('ovDebtSub').textContent=!loans.length?'No debts entered':free?'Debt-free by '+mon(free):'Add loan payments to see your debt-free date';
+  const rec=[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,6);
+  $('ovRecent').innerHTML=rec.length?rec.map(t=>`<div class="mini${t.c===XF?' xf':''}"><span>${esc(t.n||t.c)}</span><span class="num ${t.t}">${t.t==='in'?'+':'−'}${money(t.a)}</span><span class="c">${esc(t.c)} · ${esc(t.d)}</span></div>`).join('')+'<div class="acts" style="margin-top:10px"><button class="btn ghost" data-go-tab="spending">See all</button></div>':'<p class="empty">Nothing yet. Add a purchase or import from your bank.</p>';
+}
+
+/* ---------- bank guide ---------- */
+const BANKS=[
+ {k:'scotia',n:'Scotiabank',steps:['On a computer, or in your phone’s browser with Desktop site turned on, sign in to Scotia OnLine. The Scotia app can’t export.','Open the account (chequing, savings or credit card).','Choose Download transactions.','Pick the date range and CSV, then Download.'],tips:['Scotiabank files can include pending transactions. They’re left out so they don’t get counted twice once they post.','If a credit card file shows purchases as money in, tap Swap in the preview.']},
+ {k:'ws',n:'Wealthsimple',steps:['Sign in at my.wealthsimple.com in a browser.','Open the Profile menu in the bottom left, then Documents.','Choose Generate document, then Custom activity statement.','Pick the time period, then Next.','Select your Chequing (Cash) and credit card accounts, then Download CSV.'],tips:['Chequing comes as its own file named chequing-activities. Credit card activity comes as a separate file. Import each one.','Each download holds up to 1,000 activities, so split long periods into shorter ones.','Skip the investment account files (buys, sells, dividends). Track those balances on the Accounts tab instead.']},
+ {k:'rbc',n:'RBC',steps:['Sign in to RBC Online Banking in a browser.','Open the account.','Choose Download above the transactions.','Pick CSV (comma separated) and the date range, then download.'],tips:['RBC only offers recent history this way, roughly the last few months.']},
+ {k:'td',n:'TD',steps:['Sign in to EasyWeb and open the Accounts page.','Select the account.','On Account Activity, pick 30, 60, 90 or 120 days, or a month.','At the bottom, choose Spreadsheet (.CSV) next to Download, then Download. The file is called accountactivity.csv.'],tips:['Several TD credit cards only offer PDF statements, not CSV.']},
+ {k:'bmo',n:'BMO',steps:['Sign in to BMO Online Banking and select the account.','Choose Download above the transactions.','Pick the date range.','Choose Spreadsheet (CSV), then Download.'],tips:['Bank accounts and BMO Mastercard can be downloaded. Loans, mortgages and lines of credit can’t, so keep those balances on the Accounts tab.']},
+ {k:'cibc',n:'CIBC',steps:['Sign in to CIBC Online Banking.','Under More, choose Download Transactions.','Pick the account and date range.','Choose CSV, then Download Transactions.'],tips:['The last day or two of transactions may not be in the file yet.']},
+ {k:'tang',n:'Tangerine',steps:['Sign in at tangerine.ca in a browser. The Tangerine app can’t export.','Go to Transactions.','Choose Download Transactions.','Pick Excel (CSV) and follow the prompts.'],tips:[]},
+ {k:'other',n:'Other bank',steps:['Sign in to your bank’s website in a browser.','Open the account’s transaction history.','Look for Download, Export or Download transactions.','Choose CSV or Spreadsheet, pick the dates, and download.'],tips:['Most Canadian banks and credit unions work this way. If the preview looks wrong, try Swap. If it still looks off, the file may use a layout this app doesn’t know yet.']}
+];
+let bank='scotia';
+function renderGuide(){
+  $('bankChips').innerHTML=BANKS.map(b=>`<button type="button" data-bank="${b.k}" aria-pressed="${b.k===bank}">${b.n}</button>`).join('');
+  const b=BANKS.find(x=>x.k===bank);
+  $('bankGuide').innerHTML=`<ol class="steps">${b.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}<li><span>Come back here and tap <b>Choose a CSV file</b>. On a phone, the download is in your Downloads folder.</span></li></ol><div class="tips">${b.tips.map(t=>`<p>${esc(t)}</p>`).join('')}<p>Transfers between your own accounts and credit card payments are marked as Transfers, so they don’t count as spending twice.</p></div>`;
+}
+$('bankChips').addEventListener('click',e=>{const c=e.target.closest('[data-bank]');if(!c)return;bank=c.dataset.bank;try{localStorage.setItem('mt-bank',bank)}catch(_){}renderGuide()});
+try{const b=localStorage.getItem('mt-bank');if(b&&BANKS.some(x=>x.k===b))bank=b}catch(_){}
+renderGuide();
+
+setType('out');resetForm();render();setTab(location.hash.slice(1)||'overview',true);
 (async()=>{
   const c=window.claude;
   const db=c&&c.use?await c.use('db'):null;
@@ -721,7 +908,7 @@ setType('out');resetForm();render();
   const id=u?await u.id():null;
   if(!db||!id){
     try{const v=JSON.parse(localStorage.getItem('money-tracker')||'null');if(v)adopt(v)}catch(_){}
-    status(window.AndroidBridge?'<b>Saved</b> on this phone. Use Backup and restore at the bottom to copy your data between the app and the web version.':'Saving in this browser only. Open the page signed in to Claude to keep it in your account.');return;
+    status(window.AndroidBridge?'<b>Saved</b> on this phone. Use Backup and restore on the Import tab to copy your data between the app and the web version.':'Saving in this browser only. Open the page signed in to Claude to keep it in your account.');return;
   }
   ref=db.doc('data/users/'+id+'/money');
   const timer=setTimeout(()=>status('Can’t reach your saved data yet. Showing what’s on screen.'),10000);
